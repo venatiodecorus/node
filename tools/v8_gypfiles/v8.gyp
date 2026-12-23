@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 {
   'variables': {
+    'target_hurd%': 0,
     'V8_ROOT': '../../deps/v8',
     'v8_code': 1,
     'v8_random_seed%': 314159265,
@@ -1535,6 +1536,19 @@
           'sources': [
             '<(V8_ROOT)/src/base/debug/stack_trace_posix.cc',
             '<(V8_ROOT)/src/base/platform/platform-linux.cc',
+          ],
+          # GNU/Hurd target: platform-linux.cc wants /proc/self/maps and
+          # sys/prctl.h; platform-hurd.cc provides the OS:: hooks instead.
+          # Host tools still run on Linux and keep the Linux file.
+          'target_conditions': [
+            ['_toolset=="target" and target_hurd==1', {
+              'sources!': [
+                '<(V8_ROOT)/src/base/platform/platform-linux.cc',
+              ],
+              'sources': [
+                '<(V8_ROOT)/src/base/platform/platform-hurd.cc',
+              ],
+            }],
           ],
           'link_settings': {
             'libraries': [
