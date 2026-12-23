@@ -468,6 +468,11 @@ Symbolizer::~Symbolizer() {
 // Read up to "count" bytes from file descriptor "fd" into the buffer
 // starting at "buf" while handling short reads and EINTR.  On
 // success, return the number of bytes read.  Otherwise, return -1.
+// GNU/Hurd's glibc does not define SSIZE_MAX in <limits.h>.
+#ifndef SSIZE_MAX
+#define SSIZE_MAX ((ssize_t)(((size_t)-1) >> 1))
+#endif
+
 static ssize_t ReadPersistent(int fd, void *buf, size_t count) {
   SAFE_ASSERT(fd >= 0);
   SAFE_ASSERT(count <= SSIZE_MAX);
