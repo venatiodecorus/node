@@ -599,6 +599,11 @@
         'cflags': [ '-pthread' ],
         'ldflags': [ '-pthread' ],
       }],
+      [ 'OS=="linux" and target_hurd==1', {
+        # Hurd's glibc defines no PATH_MAX (paths are unbounded there); Node's
+        # sources size buffers with it. Same value as on Linux x86-64.
+        'defines': [ 'PATH_MAX=4096' ],
+      }],
       [ 'OS in "linux freebsd openbsd solaris android aix os400 cloudabi openharmony zos"', {
         'cflags': [ '-Wall', '-Wextra', '-Wno-unused-parameter', ],
         'cflags_cc': [
