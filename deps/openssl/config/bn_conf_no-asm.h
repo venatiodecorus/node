@@ -9,6 +9,9 @@
 # include "./archs/linux-x32/no-asm/include/crypto/bn_conf.h"
 #elif defined(OPENSSL_LINUX) && defined(__x86_64__)
 # include "./archs/linux-x86_64/no-asm/include/crypto/bn_conf.h"
+/* GNU/Hurd x86_64: no OS macro matches, so give it the linux-x86_64 config */
+#elif defined(__GNU__) && defined(__x86_64__)
+# include "./archs/linux-x86_64/no-asm/include/crypto/bn_conf.h"
 #elif defined(OPENSSL_LINUX) && defined(__arm__)
 # include "./archs/linux-armv4/no-asm/include/crypto/bn_conf.h"
 #elif defined(OPENSSL_LINUX) && defined(__aarch64__)
