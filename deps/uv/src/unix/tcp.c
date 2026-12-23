@@ -465,6 +465,25 @@ int uv__tcp_nodelay(int fd, int on) {
 #else
 #define UV_KEEPALIVE_FACTOR(x)
 #endif
+#if defined(__GNU__)
+/* pfinet on GNU/Hurd rejects TCP_KEEPIDLE/INTVL/CNT with ENOPROTOOPT. TCP
+ * keep-alive still works with system defaults, so treat those options as
+ * best-effort instead of failing the call (undici enables keep-alive for
+ * fetch() by default). */
+#define UV_TCP_KEEPALIVE_SETSOCKOPT(fd, opt, val)                       \
+  do {                                                                  \
+    if (setsockopt((fd), IPPROTO_TCP, (opt), &(val), sizeof(val)) &&    \
+        errno != ENOPROTOOPT)                                           \
+      return UV__ERR(errno);                                            \
+  } while (0)
+#else
+#define UV_TCP_KEEPALIVE_SETSOCKOPT(fd, opt, val)                       \
+  do {                                                                  \
+    if (setsockopt((fd), IPPROTO_TCP, (opt), &(val), sizeof(val)))      \
+      return UV__ERR(errno);                                            \
+  } while (0)
+#endif
+
 int uv__tcp_keepalive(int fd,
                       int on,
                       unsigned int idle,
@@ -546,8 +565,7 @@ int uv__tcp_keepalive(int fd,
 
   UV_KEEPALIVE_FACTOR(idle);
 #ifdef TCP_KEEPIDLE
-  if (setsockopt(fd, IPPROTO_TCP, TCP_KEEPIDLE, &idle, sizeof(idle)))
-    return UV__ERR(errno);
+  UV_TCP_KEEPALIVE_SETSOCKOPT(fd, TCP_KEEPIDLE, idle);
 #elif defined(TCP_KEEPALIVE)
   /* Darwin/macOS uses TCP_KEEPALIVE in place of TCP_KEEPIDLE. */
   if (setsockopt(fd, IPPROTO_TCP, TCP_KEEPALIVE, &idle, sizeof(idle)))
@@ -556,13 +574,11 @@ int uv__tcp_keepalive(int fd,
 
 #ifdef TCP_KEEPINTVL
   UV_KEEPALIVE_FACTOR(intvl);
-  if (setsockopt(fd, IPPROTO_TCP, TCP_KEEPINTVL, &intvl, sizeof(intvl)))
-    return UV__ERR(errno);
+  UV_TCP_KEEPALIVE_SETSOCKOPT(fd, TCP_KEEPINTVL, intvl);
 #endif
 
 #ifdef TCP_KEEPCNT
-  if (setsockopt(fd, IPPROTO_TCP, TCP_KEEPCNT, &cnt, sizeof(cnt)))
-    return UV__ERR(errno);
+  UV_TCP_KEEPALIVE_SETSOCKOPT(fd, TCP_KEEPCNT, cnt);
 #endif
 
 #endif  /* !defined(__sun) */

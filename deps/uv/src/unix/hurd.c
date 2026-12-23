@@ -32,6 +32,8 @@
 
 #include <inttypes.h>
 #include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
 #include <limits.h>
@@ -131,6 +133,55 @@ void uv_loadavg(double avg[3]) {
 }
 
 
+/* Hurd's host_basic_info gives the CPU count but no model; the Linux-compatible
+ * procfs serves x86-style "model name" / "cpu MHz" lines. Missing entries stay
+ * zeroed, which callers already tolerate. */
+static void uv__cpu_info_from_procfs(uv_cpu_info_t* cpu_infos, int count) {
+  char line[512];
+  char* colon;
+  char* value;
+  char* newline;
+  FILE* fp;
+  int idx = -1;
+  int i;
+
+  fp = fopen("/proc/cpuinfo", "r");
+  if (fp == NULL)
+    return;
+
+  while (idx < count && fgets(line, sizeof(line), fp) != NULL) {
+    colon = strchr(line, ':');
+    if (colon == NULL)
+      continue;
+    value = colon + 1;
+    *colon = '\0';
+    while (*value == ' ' || *value == '\t')
+      value++;
+    newline = strchr(value, '\n');
+    if (newline != NULL)
+      *newline = '\0';
+
+    if (strncmp(line, "processor", 9) == 0) {
+      idx++;
+      continue;
+    }
+    if (idx < 0)
+      continue;
+    if (strncmp(line, "model name", 10) == 0) {
+      uv__free((char*) cpu_infos[idx].model);  /* model is const char*; cast for free() */
+      cpu_infos[idx].model = uv__strdup(value);
+    } else if (strncmp(line, "cpu MHz", 7) == 0) {
+      cpu_infos[idx].speed = atoi(value);
+    }
+  }
+  fclose(fp);
+
+  for (i = 0; i < count; i++) {
+    if (cpu_infos[i].model == NULL)
+      cpu_infos[i].model = uv__strdup("");
+  }
+}
+
 int uv_cpu_info(uv_cpu_info_t** cpu_infos, int* count) {
   kern_return_t err;
   host_basic_info_data_t hbi;
@@ -153,6 +204,7 @@ int uv_cpu_info(uv_cpu_info_t** cpu_infos, int* count) {
   }
 
   *count = hbi.avail_cpus;
+  uv__cpu_info_from_procfs(*cpu_infos, *count);
 
   return 0;
   
