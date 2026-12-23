@@ -318,7 +318,7 @@ Dotenv::ParseResult Dotenv::ParsePath(const std::string_view path) {
   uv_fs_t req;
   auto defer_req_cleanup = OnScopeLeave([&req]() { uv_fs_req_cleanup(&req); });
 
-  uv_file file = uv_fs_open(nullptr, &req, path.data(), 0, 438, nullptr);
+  uv_file file = uv_fs_open(nullptr, &req, path.data(), O_RDONLY, 438, nullptr);
   if (req.result < 0) {
     // req will be cleaned up by scope leave.
     return ParseResult::FileError;
