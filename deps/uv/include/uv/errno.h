@@ -302,6 +302,16 @@
 # define UV__ENOTSUP (-4049)
 #endif
 
+/* GNU/Hurd defines EOPNOTSUPP separately from ENOTSUP (Linux aliases them);
+   rmdir on a busy non-empty directory reports EOPNOTSUPP there.  Where the
+   two alias, use an unreachable unique value so generated switches keep
+   distinct cases. */
+#if defined(EOPNOTSUPP) && defined(ENOTSUP) && EOPNOTSUPP != ENOTSUP
+# define UV__EOPNOTSUPP UV__ERR(EOPNOTSUPP)
+#else
+# define UV__EOPNOTSUPP (-9999) /* unreachable; keeps switch cases distinct */
+#endif
+
 #if defined(EPERM) && !defined(_WIN32)
 # define UV__EPERM UV__ERR(EPERM)
 #else
