@@ -1,5 +1,6 @@
 {
   'variables': {
+    'target_hurd%': 0,
     'conditions': [
       ['OS=="win"', {
         'shared_unix_defines': [ ],
@@ -140,6 +141,17 @@
       'src/unix/random-getrandom.c',
       'src/unix/random-sysctl-linux.c',
     ],
+    # GNU/Hurd (the "linux" flavour with target_hurd=1, PLAN.md D1). These are the
+    # files upstream libuv's own build uses for Hurd (Makefile.am, `if HURD`).
+    'uv_sources_hurd': [
+      'src/unix/bsd-ifaddrs.c',
+      'src/unix/no-fsevents.c',
+      'src/unix/no-proctitle.c',
+      'src/unix/posix-hrtime.c',
+      'src/unix/posix-poll.c',
+      'src/unix/hurd.c',
+    ],
+
     'uv_sources_solaris': [
       'src/unix/no-proctitle.c',
       'src/unix/sunos.c',
@@ -285,6 +297,29 @@
           ],
           'link_settings': {
             'libraries': [ '-ldl', '-lrt' ],
+          },
+        }],
+        [ 'OS=="linux" and target_hurd==1', {
+          # GNU/Hurd: swap the epoll/inotify backend for the poll() one. The cross
+          # toolchain has no Hurd link spec, so the RPC stubs hurd.c needs
+          # (proc_get_exe, task_info, host_info) are named explicitly.
+          'target_conditions': [
+            [ '_toolset=="target"', {
+              'sources!': [
+                '<@(uv_sources_linux)',
+                'src/unix/proctitle.c',
+              ],
+              'sources': [
+                '<@(uv_sources_hurd)',
+              ],
+            }],
+          ],
+          'link_settings': {
+            'target_conditions': [
+              [ '_toolset=="target"', {
+                'libraries': [ '-lmachuser', '-lhurduser' ],
+              }],
+            ],
           },
         }],
         [ 'OS=="android"', {
