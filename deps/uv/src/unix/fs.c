@@ -1680,6 +1680,18 @@ static ssize_t uv__fs_write_all(uv_fs_t* req) {
 }
 
 
+static ssize_t uv__fs_rmdir(uv_fs_t* req) {
+  ssize_t r = rmdir(req->path);
+#if defined(__GNU__)
+  /* Hurd's rmdir reports a busy non-empty directory as EOPNOTSUPP where
+   * POSIX (and Linux) use ENOTEMPTY; normalize so callers see ENOTEMPTY. */
+  if (r == -1 && errno == EOPNOTSUPP)
+    errno = ENOTEMPTY;
+#endif
+  return r;
+}
+
+
 static void uv__fs_work(struct uv__work* w) {
   int retry_on_eintr;
   uv_fs_t* req;
@@ -1726,7 +1738,7 @@ static void uv__fs_work(struct uv__work* w) {
     X(READLINK, uv__fs_readlink(req));
     X(REALPATH, uv__fs_realpath(req));
     X(RENAME, rename(req->path, req->new_path));
-    X(RMDIR, rmdir(req->path));
+    X(RMDIR, uv__fs_rmdir(req));
     X(SENDFILE, uv__fs_sendfile(req));
     X(STAT, uv__fs_stat(req->path, &req->statbuf));
     X(STATFS, uv__fs_statfs(req));
