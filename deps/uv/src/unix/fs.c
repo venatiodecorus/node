@@ -211,6 +211,7 @@ static ssize_t uv__fs_fdatasync(uv_fs_t* req) {
     || defined(__NetBSD__)                                                    \
     || defined(__OpenBSD__)                                                   \
     || defined(__linux__)                                                     \
+    || defined(__GNU__)                                        \
     || defined(__sun)                                                         \
     || defined(__QNX__)
 static struct timespec uv__fs_to_timespec(double time) {
@@ -242,6 +243,7 @@ static ssize_t uv__fs_futime(uv_fs_t* req) {
     || defined(__NetBSD__)                                                    \
     || defined(__OpenBSD__)                                                   \
     || defined(__linux__)                                                     \
+    || defined(__GNU__)                                        \
     || defined(__sun)                                                         \
     || defined(__QNX__)
   struct timespec ts[2];
@@ -1148,6 +1150,7 @@ static ssize_t uv__fs_utime(uv_fs_t* req) {
     || defined(__NetBSD__)                                                    \
     || defined(__OpenBSD__)                                                   \
     || defined(__linux__)                                                     \
+    || defined(__GNU__)                                        \
     || defined(__sun)                                                         \
     || defined(__QNX__)
   struct timespec ts[2];
@@ -1183,6 +1186,7 @@ static ssize_t uv__fs_lutime(uv_fs_t* req) {
     || defined(__NetBSD__)                                                    \
     || defined(__OpenBSD__)                                                   \
     || defined(__linux__)                                                     \
+    || defined(__GNU__)                                        \
     || defined(__sun)                                                         \
     || defined(__QNX__)
   struct timespec ts[2];
