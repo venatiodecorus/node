@@ -53,6 +53,12 @@
 #include "src/codegen/x64/sse-instr.h"
 #include "src/objects/smi.h"
 
+// GNU/Hurd's <bits/errno.h> defines the old BSD errno alias ED ("is a directory"),
+// which collides with the opcode token ED pasted by the SSE instruction lists above.
+#ifdef ED
+#undef ED
+#endif
+
 #if defined(V8_OS_WIN_X64)
 #include "src/diagnostics/unwinding-info-win64.h"
 #endif
