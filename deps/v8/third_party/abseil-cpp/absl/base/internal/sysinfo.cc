@@ -238,7 +238,10 @@ static bool ReadLongFromFile(const char *file, long *value) {
 // Unix epoch.
 static int64_t ReadMonotonicClockNanos() {
   struct timespec t;
-#ifdef CLOCK_MONOTONIC_RAW
+// GNU/Hurd's clock_gettime does not implement CLOCK_MONOTONIC_RAW; the
+// EINVAL return would abort below. CLOCK_MONOTONIC (host uptime) measures
+// the TSC rate just as well.
+#if defined(CLOCK_MONOTONIC_RAW) && !defined(__GNU__)
   int rc = clock_gettime(CLOCK_MONOTONIC_RAW, &t);
 #else
   int rc = clock_gettime(CLOCK_MONOTONIC, &t);
