@@ -127,6 +127,11 @@ path. Add it with -I<path> to the command line
 # define V8_OS_POSIX 1
 # define V8_OS_STRING "linux"
 
+#elif defined(__GNU__)
+# define V8_OS_HURD 1
+# define V8_OS_POSIX 1
+# define V8_OS_STRING "hurd"
+
 #elif defined(__sun)
 # define V8_OS_POSIX 1
 # define V8_OS_SOLARIS 1
